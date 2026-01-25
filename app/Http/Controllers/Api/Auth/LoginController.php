@@ -16,7 +16,6 @@ class LoginController extends Controller
         ]);
 
         $credentials = request(['email', 'password']);
-
         if (!Auth::attempt($credentials)) {
             return response()->json([
                 'message' => 'Unauthorized'
@@ -31,6 +30,13 @@ class LoginController extends Controller
             'access_token' => $token,
             'token_type' => 'Bearer',
             'user' => $user
+        ]);
+    }
+    public function logout(Request $request){
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->json([
+            'message' => 'Successfully logged out'
         ]);
     }
 }

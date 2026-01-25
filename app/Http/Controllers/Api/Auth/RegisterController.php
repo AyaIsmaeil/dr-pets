@@ -18,21 +18,22 @@ class RegisterController extends Controller
             'gender' => 'required|in:male,female',
             'role' => 'required'
         ]);
-        $user = User::create([
-            'first_name' => $request->first_name,
-            'last_name' => $request->last_name,
-            'email' => $request->email,
-            'phone' => $request->phone,
-            'password' => bcrypt($request->password),
-            'gender' => $request->gender,
-            'role' => $request->role,
-        ]);
+
+        $user = $this->createUser($request->all());
+        $this->selectRole($request,$user);
 
         return response()->json([
             'message' => 'User registered successfully',
             'user' => $user
         ]);
     
+    }
+    private function selectRole(Request $request, User $user){
+        if($user->role === 'customer'){
+            $this->createCustomer($request,$user);
+        }elseif($user->role === 'service_provider' || $user->role === 'veterinarian'){
+            $this->createServiceProvider($request,$user);
+        }
     }
     private function createUser(array $data)
     {
@@ -46,9 +47,26 @@ class RegisterController extends Controller
             'role' => $data['role'],    
         ]);
     }
-    private function createCustomer(User $user)
+    private function createCustomer(Request $request,User $user)
     {
-        //
+        if($user->role === 'customer'){
+            $user->customer()->create([
+                'user_id' => $user->id,
+                'number_of_pets' => 0,
+            ]);
+        }
     }
+    private function createServiceProvider(Request $request,User $user)
+    {
+        if($user->role === 'service_provider' || $user->role === 'veterinarian'){
+            $user->service_provider()->create([
+                'user_id' => $user->id,
+                'category_id' => $request->category_id,
+                'number_of_services' => 0,
+                'number_of_products' => 0,
+            ]);
+        }
+    }
+    
 
 }
